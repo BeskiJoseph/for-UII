@@ -1,0 +1,28 @@
+<svg width="400" height="560" viewBox="0 0 400 560" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="400" height="560" rx="8" fill="#C2593F" />
+  <!-- Confetti stars -->
+  <g fill="#FBD5AB" opacity="0.7">
+    <circle cx="60" cy="80" r="4"/><circle cx="340" cy="110" r="5"/><circle cx="120" cy="190" r="3"/>
+    <circle cx="310" cy="240" r="4"/><circle cx="80" cy="300" r="4"/>
+  </g>
+  <text x="200" y="80" text-anchor="middle" font-family="'Georgia', serif" font-size="28" font-weight="bold" fill="#FFFFFF" letter-spacing="3">HAPPY</text>
+  <text x="200" y="115" text-anchor="middle" font-family="'Georgia', serif" font-size="24" font-weight="bold" fill="#FBD5AB" letter-spacing="4">THANKSGIVING</text>
+
+  <!-- Cheering hands & glasses -->
+  <g transform="translate(60, 200)">
+    <!-- Wine glass -->
+    <path d="M80 120 C80 160 110 160 110 120 Z" fill="#900C3F" opacity="0.8"/>
+    <line x1="95" y1="160" x2="95" y2="200" stroke="#E0D2C2" stroke-width="4"/>
+    <line x1="80" y1="200" x2="110" y2="200" stroke="#E0D2C2" stroke-width="4"/>
+
+    <!-- Champagne flute -->
+    <path d="M140 100 L140 150 C140 165 155 165 155 150 L155 100 Z" fill="#F7DC6F" opacity="0.9"/>
+    <line x1="148" y1="165" x2="148" y2="200" stroke="#E0D2C2" stroke-width="4"/>
+    <line x1="135" y1="200" x2="160" y2="200" stroke="#E0D2C2" stroke-width="4"/>
+
+    <!-- Pie plate held high -->
+    <ellipse cx="210" cy="150" rx="35" ry="10" fill="#E5E7E9"/>
+    <path d="M185 148 L210 110 L235 148 Z" fill="#E67E22"/>
+    <circle cx="210" cy="110" r="6" fill="#FFFFFF"/>
+  </g>
+</svg>

@@ -1,0 +1,13 @@
+<svg width="560" height="400" viewBox="0 0 560 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="560" height="400" rx="8" fill="#FFF5F2" />
+  <text x="280" y="80" text-anchor="middle" font-family="'Georgia', serif" font-size="34" font-weight="bold" fill="#E06D53">LET'S CELEBRATE!</text>
+  <!-- Balloon Dog -->
+  <g transform="translate(200, 140)">
+    <ellipse cx="60" cy="60" rx="35" ry="25" fill="#5DADE2" />
+    <circle cx="30" cy="40" r="15" fill="#5DADE2" />
+    <ellipse cx="15" cy="25" rx="10" ry="18" fill="#3498DB" />
+    <rect x="35" y="80" width="12" height="45" rx="6" fill="#5DADE2" />
+    <rect x="75" y="80" width="12" height="45" rx="6" fill="#5DADE2" />
+    <line x1="95" y1="50" x2="120" y2="25" stroke="#3498DB" stroke-width="8" stroke-linecap="round"/>
+  </g>
+</svg>

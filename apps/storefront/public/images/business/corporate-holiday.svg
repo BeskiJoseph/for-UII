@@ -1,0 +1,6 @@
+<svg width="500" height="350" viewBox="0 0 500 350" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="500" height="350" rx="8" fill="#0E2F23" />
+  <rect x="20" y="20" width="460" height="310" rx="4" stroke="#D4AF37" stroke-width="1.5" stroke-dasharray="8 6"/>
+  <text x="250" y="150" text-anchor="middle" font-family="'Georgia', serif" font-size="34" font-weight="bold" fill="#FFFDF8" letter-spacing="4">SEASON'S GREETINGS</text>
+  <text x="250" y="190" text-anchor="middle" font-family="'Georgia', serif" font-size="14" letter-spacing="3" fill="#D4AF37">WISHING YOU CONTINUED PROSPERITY</text>
+</svg>

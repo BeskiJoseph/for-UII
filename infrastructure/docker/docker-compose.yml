@@ -1,0 +1,137 @@
+# Magical Mails local development stack.
+# Credentials here are development-only defaults. Never reuse them anywhere real.
+#
+#   docker compose up -d --build                               # starts entire dev stack (data + apps)
+#   docker compose -f infrastructure/docker/docker-compose.yml up -d --build
+name: magicalmails-dev
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: magicalmails
+      POSTGRES_PASSWORD: magicalmails_dev
+      POSTGRES_DB: magicalmails
+    ports:
+      - "127.0.0.1:5433:5432" # 5433 on the host: 5432 is often taken or reserved on Windows
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U magicalmails"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redisdata:/data
+
+  # S3-compatible private object storage (Local Zenko CloudServer).
+  s3:
+    image: zenko/cloudserver:latest
+    environment:
+      SCALITY_ACCESS_KEY_ID: magicalmails
+      SCALITY_SECRET_ACCESS_KEY: magicalmails_dev
+      S3BACKEND: file
+      REMOTE_MANAGEMENT_DISABLE: "1"
+      ENDPOINT: s3
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - s3data:/usr/src/app/localData
+      - s3meta:/usr/src/app/localMetadata
+
+  api:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/api.Dockerfile
+    environment:
+      NODE_ENV: development
+      PORT: "4000"
+      DATABASE_URL: postgresql://magicalmails:magicalmails_dev@postgres:5432/magicalmails
+      S3_ENDPOINT: http://s3:8000
+      S3_ACCESS_KEY: magicalmails
+      S3_SECRET_KEY: magicalmails_dev
+      STOREFRONT_ORIGIN: http://localhost:3000
+      ADMIN_ORIGIN: http://localhost:3001
+      DATA_ENCRYPTION_KEY: ${DATA_ENCRYPTION_KEY:-ZGV2LW9ubHkta2V5LWRvLW5vdC11c2UtaW4tcHJvZCEh}
+      COOKIE_SIGNING_SECRET: ${COOKIE_SIGNING_SECRET:-dev-cookie-secret-do-not-use-in-prod-at-all!!1234567890}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@magicalmails.local}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-ChangeMe-Admin-2026!}
+      TRUST_PROXY: ${TRUST_PROXY:-false}
+      # Defaults to fake payments for local testing; supply Razorpay keys in .env when testing Razorpay
+      PAYMENT_PROVIDER: ${PAYMENT_PROVIDER:-fake}
+      ALLOW_FAKE_PAYMENTS: ${ALLOW_FAKE_PAYMENTS:-true}
+      RAZORPAY_MODE: ${RAZORPAY_MODE:-test}
+      RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
+      RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-}
+      RAZORPAY_WEBHOOK_SECRET: ${RAZORPAY_WEBHOOK_SECRET:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      s3:
+        condition: service_started
+    ports:
+      - "127.0.0.1:4000:4000"
+    volumes:
+      - ../../apps/api/src:/repo/apps/api/src
+      - ../../apps/api/prisma:/repo/apps/api/prisma
+      - ../../packages:/repo/packages
+
+  storefront:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/next.Dockerfile
+      args:
+        APP: storefront
+        NEXT_PUBLIC_API_URL: http://localhost:4000
+    environment:
+      NODE_ENV: development
+      PORT: "3000"
+      HOSTNAME: "0.0.0.0"
+      WATCHPACK_POLLING: "true"
+      NEXT_PUBLIC_API_URL: http://localhost:4000
+      API_INTERNAL_URL: http://api:4000
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+    depends_on:
+      - api
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - ../../apps/storefront/src:/repo/apps/storefront/src
+      - ../../apps/storefront/public:/repo/apps/storefront/public
+      - ../../apps/storefront/next.config.ts:/repo/apps/storefront/next.config.ts
+      - ../../packages:/repo/packages
+
+  admin:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/next.Dockerfile
+      args:
+        APP: admin
+        NEXT_PUBLIC_API_URL: http://localhost:4000
+    environment:
+      NODE_ENV: development
+      PORT: "3001"
+      HOSTNAME: "0.0.0.0"
+      WATCHPACK_POLLING: "true"
+      NEXT_PUBLIC_API_URL: http://localhost:4000
+      API_INTERNAL_URL: http://api:4000
+    depends_on:
+      - api
+    ports:
+      - "127.0.0.1:3001:3001"
+    volumes:
+      - ../../apps/admin/src:/repo/apps/admin/src
+      - ../../apps/admin/public:/repo/apps/admin/public
+      - ../../apps/admin/next.config.ts:/repo/apps/admin/next.config.ts
+      - ../../packages:/repo/packages
+
+volumes:
+  pgdata:
+  redisdata:
+  s3data:
+  s3meta:

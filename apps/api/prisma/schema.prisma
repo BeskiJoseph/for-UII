@@ -1,0 +1,488 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  CUSTOMER
+  ADMIN
+  DESIGNER
+  PRODUCTION
+}
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  PAID
+  IN_PRODUCTION
+  SHIPPED
+  CANCELLED
+}
+
+/// General is the normal queue. Premium costs extra and is printed from its own, faster queue.
+enum Tier {
+  GENERAL
+  PREMIUM
+}
+
+enum JobStatus {
+  QUEUED
+  PRINTING
+  PRINTED
+  QC_CHECK
+  PACKED
+  SHIPPED
+  ON_HOLD
+  CANCELLED
+}
+
+enum RefundStatus {
+  REQUESTED
+  PROCESSED
+  FAILED
+}
+
+model User {
+  id             String    @id @default(uuid(7))
+  email          String    @unique
+  name           String
+  passwordHash   String
+  role           Role      @default(CUSTOMER)
+  active         Boolean   @default(true)
+  mfaSecret      String?
+  mfaEnabled     Boolean   @default(false)
+  failedLogins   Int       @default(0)
+  lockedUntil    DateTime?
+  mustChangePassword Boolean @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  sessions  Session[]
+  addresses Address[]
+  designs   Design[]
+  cartItems CartItem[]
+  orders    Order[]
+  jobs      ProductionJob[] @relation("AssignedJobs")
+  authoredLayouts    Layout[]  @relation("LayoutAuthor")
+  reviewedLayouts    Layout[]  @relation("LayoutReviewer")
+  requestedRefunds   Refund[]  @relation("RefundRequester")
+}
+
+// NOTE (raw-SQL constraints): Prisma cannot express partial indexes or CHECK constraints. They live in
+// prisma/migrations/20261020000100_razorpay_payments/migration.sql and are NOT visible in this file:
+//   - "Order_one_pending_per_user"        unique (userId) WHERE status = 'PENDING_PAYMENT'
+//   - "Payment_one_success_per_order"     unique (orderId) WHERE status IN ('captured','succeeded')
+//   - "Payment_status_check", "Payment_amount_positive", "Refund_amount_positive" CHECK constraints
+// Do not drop them when editing this file; `prisma migrate dev` leaves unknown partial indexes alone.
+
+model Session {
+  id          String   @id @default(uuid(7))
+  tokenHash   String   @unique
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// "shop" sessions are for customers, "staff" sessions for the admin app. They use different cookies.
+  audience    String
+  mfaVerified Boolean  @default(false)
+  expiresAt   DateTime
+  lastSeenAt  DateTime @default(now())
+  ip          String?
+  userAgent   String?
+  createdAt   DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Address {
+  id         String   @id @default(uuid(7))
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label      String?
+  name       String
+  line1      String
+  line2      String?
+  city       String
+  region     String
+  postalCode String
+  country    String
+  phone      String?
+  createdAt  DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Product {
+  id          String   @id @default(uuid(7))
+  slug        String   @unique
+  name        String
+  blurb       String
+  flatW       Float
+  flatH       Float
+  foldedW     Float?
+  foldedH     Float?
+  panels      String[]
+  bleedMm     Float    @default(3)
+  /// Off by default. When on, a customer may download their own design files after the order is paid.
+  allowDownload Boolean  @default(false)
+  safeMm      Float    @default(5)
+  papers      String[]
+  finishes    String[]
+  /// { US: { amount, currency } } in USD minor units (cents)
+  prices      Json
+  enabled     Boolean  @default(true)
+  disabledReason String?
+  sample      Boolean  @default(false)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  designs   Design[]
+  cartItems CartItem[]
+  layouts   Layout[]
+}
+
+/// A card design made in the Design studio: a background per panel plus rectangular
+/// regions the customer may edit (text or photo). Separate from Template, which
+/// is the older procedural color+headline seed for free-design starts.
+/// Lifecycle: DRAFT -> IN_REVIEW -> (CHANGES_REQUESTED -> IN_REVIEW)* -> APPROVED -> PUBLISHED.
+/// `enabled` mirrors "status is PUBLISHED" and is what the storefront queries.
+/// Where a template is in its life. Only PUBLISHED templates are visible to customers.
+/// DRAFT -> SUBMITTED -> (CHANGES_REQUESTED -> SUBMITTED)* -> APPROVED -> PUBLISHED <-> UNPUBLISHED -> ARCHIVED, or SUBMITTED -> REJECTED.
+enum TemplateStatus {
+  DRAFT
+  SUBMITTED
+  CHANGES_REQUESTED
+  APPROVED
+  REJECTED
+  PUBLISHED
+  UNPUBLISHED
+  ARCHIVED
+}
+
+/// A card template made in the studio. A designer builds it and submits it; only the admin approves, prices and
+/// publishes it. `enabled` mirrors "status is PUBLISHED" and is what the storefront queries.
+model Layout {
+  id         String   @id @default(uuid(7))
+  productId  String
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  /// The designer who made it. Null for designs created before the studio existed.
+  authorId   String?
+  author     User?    @relation("LayoutAuthor", fields: [authorId], references: [id])
+  status     TemplateStatus @default(DRAFT)
+  /// Goes up each time the designer resubmits after changes were requested.
+  version    Int      @default(1)
+  reviewNote String?
+  reviewerId String?
+  reviewer   User?    @relation("LayoutReviewer", fields: [reviewerId], references: [id])
+  submittedAt DateTime?
+  decidedAt  DateTime?
+  /// Selling price per card, set by the admin: { US: { amount, currency } } in USD minor units.
+  price      Json?
+  /// Canvas contents so a design can be reopened and edited: { panelId: { bg: "#hex", objects: [...] } }
+  document   Json     @default("{}")
+  /// Uploaded artwork (PDF/JPG/PNG rasterised to panel size) used as the bottom layer: { panelId: storage key }
+  artFiles   Json     @default("{}")
+  name       String
+  /// Occasion/category for grouping on the storefront (e.g. "Birthday", "Wedding"). Optional.
+  category   String?
+  /// Short description shown to customers and designers. Optional.
+  description String?
+  /// Storage key of a "catchy" cover/showcase image the designer uploads to represent this card on the
+  /// storefront listings. Null falls back to the front panel preview.
+  coverFile  String?
+  /// { panelId: storage key of the 300 dpi PNG background }
+  backgroundFiles Json @default("{}")
+  /// { panelId: [{ id, type: "text"|"image", x, y, width, height, label, maxChars?, defaultFontFamily?, defaultFontSize?, defaultColor?, aspectLock? }] }
+  /// x/y/width/height are in design px (4px per mm), top-left origin, matching panelSpecs() in the storefront editor.
+  regions    Json     @default("{}")
+  /// True once published: a design is only published after every panel has a finished background.
+  enabled    Boolean  @default(false)
+  publishedAt DateTime?
+  sortOrder  Int      @default(0)
+  sample     Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  designs Design[]
+
+  @@index([productId])
+  @@index([authorId])
+  @@index([enabled])
+  @@index([status])
+  @@index([category])
+}
+
+model Design {
+  id          String   @id @default(uuid(7))
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId   String
+  product     Product  @relation(fields: [productId], references: [id])
+  /// Free-design path: name of the color+headline Template used as a seed (or "blank"). Null when layoutId is set.
+  templateSlug String?
+  /// Locked-layout path: the admin Layout this design is based on. Null when templateSlug is set.
+  layoutId    String?
+  layout      Layout?  @relation(fields: [layoutId], references: [id])
+  /// Editor document: { panelId: fabricJson }
+  document    Json
+  /// { panelId: storage key of the 300 dpi PNG }
+  panelFiles  Json     @default("{}")
+  createdAt   DateTime @default(now())
+
+  cartItems  CartItem[]
+  orderItems OrderItem[]
+
+  @@index([userId])
+}
+
+model CartItem {
+  id        String   @id @default(uuid(7))
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product  @relation(fields: [productId], references: [id])
+  designId  String
+  design    Design   @relation(fields: [designId], references: [id], onDelete: Cascade)
+  paper     String
+  finish    String
+  tier      Tier     @default(GENERAL)
+  quantity  Int
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Order {
+  id          String      @id @default(uuid(7))
+  number      Int         @unique @default(autoincrement())
+  userId      String
+  user        User        @relation(fields: [userId], references: [id])
+  status      OrderStatus @default(PENDING_PAYMENT)
+  market      String
+  currency    String
+  subtotal    Int
+  discount    Int         @default(0)
+  shipping    Int
+  tax         Int
+  total       Int
+  /// true when prices already include tax (India)
+  taxInclusive Boolean    @default(false)
+  email       String
+  address     Json
+  createdAt   DateTime    @default(now())
+  paidAt      DateTime?
+  updatedAt   DateTime    @updatedAt
+  /// A PENDING_PAYMENT order that is not paid by this time is cancelled by the sweeper (after a final provider check).
+  expiresAt   DateTime?
+  /// Hash of market + address + priced cart lines. A repeated checkout with the same fingerprint reuses this order.
+  cartFingerprint String?
+  cancelledAt DateTime?
+  /// "expired" | "superseded" | "refunded" | "production" (all jobs cancelled)
+  cancelReason String?
+
+  items    OrderItem[]
+  payments Payment[]
+  refunds  Refund[]
+
+  @@index([userId])
+  @@index([status])
+  @@index([status, expiresAt])
+}
+
+model OrderItem {
+  id          String  @id @default(uuid(7))
+  orderId     String
+  order       Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  designId    String
+  design      Design  @relation(fields: [designId], references: [id])
+  /// Snapshot so later catalogue edits never rewrite history
+  productSnapshot Json
+  paper       String
+  finish      String
+  tier        Tier    @default(GENERAL)
+  quantity    Int
+  unitAmount  Int
+  lineAmount  Int
+  /// What one card was charged for at checkout: { base, paper, premium }. Never recomputed later.
+  priceBreakdown Json?
+
+  job ProductionJob?
+
+  @@index([orderId])
+}
+
+/// One payment session per internal order. For Razorpay it maps 1:1 to a Razorpay Order (order_xxx); a failed
+/// attempt can be retried on the same Razorpay order, so `providerPaymentId` is the latest attempt's pay_xxx.
+/// Status (string, constrained by a CHECK in the migration): created -> attempted -> authorized -> captured,
+/// failed (retryable, never overwrites captured), review (anomaly, needs a human). Legacy fake payments use
+/// "succeeded". Provider "razorpay" = real gateway (test or live keys, see `livemode`); "test" = built-in fake.
+model Payment {
+  id          String   @id @default(uuid(7))
+  orderId     String
+  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  provider    String
+  providerRef String?
+  status      String
+  amount      Int
+  currency    String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now()) @updatedAt
+  /// Razorpay order id (order_xxx).
+  providerOrderId   String?
+  /// Razorpay payment id (pay_xxx) of the latest attempt, or the captured one.
+  providerPaymentId String?
+  method            String?
+  /// true only for payments made with Razorpay Live Mode keys.
+  livemode          Boolean  @default(false)
+  failureCode       String?
+  failureReason     String?
+  capturedAt        DateTime?
+
+  refunds Refund[]
+
+  @@unique([provider, providerOrderId])
+  @@unique([provider, providerPaymentId])
+  @@index([orderId])
+}
+
+/// Every provider webhook delivery, keyed by the provider's event id, so a redelivery is recognised and a crash
+/// mid-processing is retried. Only a redacted summary of the payload is stored (no card, UPI, email or phone data).
+model PaymentWebhookEvent {
+  id                String    @id @default(uuid(7))
+  provider          String
+  eventId           String
+  eventType         String
+  providerOrderId   String?
+  providerPaymentId String?
+  providerRefundId  String?
+  /// received | processed | ignored | failed
+  status            String    @default("received")
+  attempts          Int       @default(1)
+  error             String?
+  summary           Json?
+  receivedAt        DateTime  @default(now())
+  processedAt       DateTime?
+
+  @@unique([provider, eventId])
+  @@index([status, receivedAt])
+}
+
+model ProductionJob {
+  id          String    @id @default(uuid(7))
+  orderItemId String    @unique
+  orderItem   OrderItem @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+  status      JobStatus @default(QUEUED)
+  tier        Tier      @default(GENERAL)
+  /// Which print run this is. A recorded defect sends the job back with attempt + 1, in the same tier.
+  attempt     Int       @default(1)
+  /// When the customer was promised this job would be ready (set when paid, from the tier's days).
+  dueAt       DateTime?
+  packedAt    DateTime?
+  defects     JobDefect[]
+  assigneeId  String?
+  assignee    User?     @relation("AssignedJobs", fields: [assigneeId], references: [id])
+  holdReason  String?
+  carrier     String?
+  trackingNo  String?
+  startedAt   DateTime?
+  printedAt   DateTime?
+  shippedAt   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([status])
+  @@index([tier, status])
+}
+
+/// A print that failed quality check. The job goes back to the queue in the same tier.
+model JobDefect {
+  id           String   @id @default(uuid(7))
+  jobId        String
+  job          ProductionJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  attempt      Int
+  reason       String
+  note         String?
+  reportedById String?
+  createdAt    DateTime @default(now())
+
+  @@index([jobId])
+}
+
+/// A paper stock the admin offers. Card types pick from these, so every screen shows the same list.
+/// Turning one off hides it from new designs and orders; old orders keep the name they bought.
+model Material {
+  id        String   @id @default(uuid(7))
+  name      String   @unique
+  /// Extra price per card for this stock: { US: { amount, currency } } in USD minor units.
+  surcharge Json     @default("{\"US\":{\"amount\":0,\"currency\":\"USD\"}}")
+  active    Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+/// The single settings row for General and Premium production, controlled by the admin.
+model ProductionSetting {
+  id             String   @id @default("main")
+  premiumEnabled Boolean  @default(false)
+  /// Extra price per card for Premium: { US: { amount, currency } } in USD minor units.
+  premiumFee     Json     @default("{\"US\":{\"amount\":0,\"currency\":\"USD\"}}")
+  generalDays    Int      @default(5)
+  premiumDays    Int      @default(2)
+  updatedAt      DateTime @updatedAt
+}
+
+/// Who did what: approvals, price changes, publishing, staff and manual job changes.
+model AuditLog {
+  id         String   @id @default(uuid(7))
+  actorId    String?
+  actorEmail String?
+  action     String
+  entity     String
+  entityId   String?
+  meta       Json?
+  ip         String?
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([entity, entityId])
+}
+
+/// A refund against a paid order (full or partial, with a reason).
+/// REQUESTED = recorded and reserved, the provider has not confirmed money movement yet.
+/// PROCESSED = the provider confirmed (Razorpay refund.processed). FAILED = rejected; the reserved amount is released.
+/// Rows created before provider integration (provider is null) were ledger entries only and moved no money.
+model Refund {
+  id          String       @id @default(uuid(7))
+  orderId     String
+  order       Order        @relation(fields: [orderId], references: [id])
+  paymentId   String?
+  payment     Payment?     @relation(fields: [paymentId], references: [id])
+  amount      Int
+  currency    String
+  reason      String
+  status      RefundStatus @default(REQUESTED)
+  /// Null for refunds started by the system (late/duplicate capture) or created from the Razorpay dashboard.
+  requesterId String?
+  requester   User?        @relation("RefundRequester", fields: [requesterId], references: [id])
+  providerRef String?
+  /// Razorpay refund id (rfnd_xxx).
+  providerRefundId String? @unique
+  provider    String?
+  /// Required for new refunds; makes a retried request return the same refund instead of creating another.
+  idempotencyKey String?   @unique
+  /// admin | auto_late_capture | auto_duplicate | provider_dashboard
+  source      String       @default("admin")
+  failureReason String?
+  processedAt DateTime?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@index([orderId])
+  @@index([paymentId])
+  @@index([status, createdAt])
+}

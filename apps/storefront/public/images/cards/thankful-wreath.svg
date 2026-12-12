@@ -1,0 +1,16 @@
+<svg width="400" height="560" viewBox="0 0 400 560" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="400" height="560" rx="8" fill="#1C2321" />
+  <!-- Autumn Wreath -->
+  <circle cx="200" cy="280" r="120" stroke="#8D5B4C" stroke-width="4" stroke-dasharray="10 8" opacity="0.6"/>
+  <circle cx="200" cy="160" r="16" fill="#F39C12"/>
+  <circle cx="280" cy="200" r="14" fill="#E74C3C"/>
+  <circle cx="310" cy="290" r="18" fill="#F39C12"/>
+  <circle cx="270" cy="370" r="14" fill="#E67E22"/>
+  <circle cx="130" cy="370" r="16" fill="#E74C3C"/>
+  <circle cx="90" cy="280" r="18" fill="#F1C40F"/>
+  <circle cx="120" cy="200" r="14" fill="#D35400"/>
+  
+  <text x="200" y="260" text-anchor="middle" font-family="'Georgia', serif" font-size="36" font-style="italic" fill="#F5EBE6">thankful</text>
+  <text x="200" y="300" text-anchor="middle" font-family="'Georgia', serif" font-size="28" font-style="italic" fill="#F39C12">for</text>
+  <text x="200" y="345" text-anchor="middle" font-family="'Georgia', serif" font-size="44" font-weight="bold" fill="#F5EBE6">YOU</text>
+</svg>

@@ -1,0 +1,24 @@
+{
+  "name": "@magicalmails/integration",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@magicalmails/api": "workspace:*",
+    "@prisma/adapter-pg": "7.10.0",
+    "otplib": "13.5.0",
+    "pdfkit": "0.20.2",
+    "sharp": "0.35.5"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "@types/pdfkit": "0.17.6",
+    "typescript": "6.0.3",
+    "vitest": "5.0.3"
+  }
+}

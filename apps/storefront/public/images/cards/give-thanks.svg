@@ -1,0 +1,10 @@
+<svg width="400" height="560" viewBox="0 0 400 560" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="400" height="560" rx="8" fill="#FFFBF5" />
+  <ellipse cx="200" cy="260" rx="90" ry="110" fill="#FCEBD9" />
+  <circle cx="200" cy="180" r="40" fill="#8B4513" />
+  <!-- Pilgrim hat -->
+  <polygon points="175,150 225,150 215,100 185,100" fill="#2C3E50" />
+  <rect x="165" y="145" width="70" height="8" rx="2" fill="#2C3E50" />
+  <rect x="185" y="137" width="30" height="8" fill="#F39C12" />
+  <text x="200" y="460" text-anchor="middle" font-family="'Georgia', serif" font-size="38" font-style="italic" fill="#B55233" letter-spacing="2">GIVE thanks</text>
+</svg>

@@ -1,0 +1,13 @@
+<svg width="400" height="560" viewBox="0 0 400 560" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="400" height="560" rx="8" fill="#4A154B" />
+  <!-- Glowing Diya -->
+  <g transform="translate(200, 260)">
+    <ellipse cx="0" cy="40" rx="70" ry="25" fill="#C0392B" />
+    <ellipse cx="0" cy="35" rx="55" ry="18" fill="#E67E22" />
+    <!-- Flame -->
+    <path d="M0 -30 C-20 10 0 25 0 25 C0 25 20 10 0 -30 Z" fill="#F1C40F" />
+    <path d="M0 -15 C-10 10 0 20 0 20 C0 20 10 10 0 -15 Z" fill="#E74C3C" />
+  </g>
+  <text x="200" y="130" text-anchor="middle" font-family="'Georgia', serif" font-size="34" font-weight="bold" fill="#F9E79F" letter-spacing="3">HAPPY DIWALI</text>
+  <text x="200" y="170" text-anchor="middle" font-family="'Georgia', serif" font-size="16" letter-spacing="2" fill="#F5B7B1">MAY LIGHT ILLUMINATE YOUR PATH</text>
+</svg>

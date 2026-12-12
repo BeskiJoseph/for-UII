@@ -1,0 +1,24 @@
+{
+  "name": "@magicalmails/e2e",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "setup": "tsx scripts/setup-users.ts",
+    "test": "pnpm run setup && playwright test",
+    "typecheck": "tsc --noEmit",
+    "lint": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "7.10.0",
+    "otplib": "13.5.0",
+    "pdfkit": "0.20.2"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.64.0",
+    "@types/node": "24.19.2",
+    "@types/pdfkit": "0.17.6",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3"
+  }
+}

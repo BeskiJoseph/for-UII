@@ -1,0 +1,39 @@
+<svg width="560" height="400" viewBox="0 0 560 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="560" height="400" rx="8" fill="#B5A642" />
+  <rect x="12" y="12" width="536" height="376" rx="4" fill="#A89838" stroke="#8E7F28" stroke-width="2" />
+  
+  <!-- Floral folk art border -->
+  <g fill="#4A6B82">
+    <circle cx="40" cy="40" r="12"/>
+    <circle cx="520" cy="40" r="12"/>
+    <circle cx="40" cy="360" r="12"/>
+    <circle cx="520" cy="360" r="12"/>
+  </g>
+  <g fill="#DA8A67">
+    <circle cx="40" cy="40" r="6"/>
+    <circle cx="520" cy="40" r="6"/>
+    <circle cx="40" cy="360" r="6"/>
+    <circle cx="520" cy="360" r="6"/>
+  </g>
+
+  <!-- Turkey Illustration -->
+  <g transform="translate(180, 70)">
+    <!-- Fan Tail -->
+    <path d="M100 180 C-40 180 -40 20 100 20 C240 20 240 180 100 180 Z" fill="#6B5344" />
+    <path d="M100 175 C-10 175 -10 40 100 40 C210 40 210 175 100 175 Z" fill="#8B6B55" />
+    <path d="M100 170 C20 170 20 60 100 60 C180 60 180 170 100 170 Z" fill="#D9822B" />
+    <!-- Feather stripes -->
+    <path d="M100 180 L30 40 M100 180 L60 30 M100 180 L100 20 M100 180 L140 30 M100 180 L170 40" stroke="#FFF5E4" stroke-width="3" stroke-dasharray="4 6"/>
+    
+    <!-- Body -->
+    <ellipse cx="100" cy="180" rx="45" ry="50" fill="#3E2723" />
+    <!-- Wing -->
+    <path d="M85 160 C70 180 80 210 115 200 C110 175 100 160 85 160 Z" fill="#D9822B" />
+    <!-- Neck & Head -->
+    <path d="M60 195 C45 160 55 120 70 115 C80 110 85 130 80 150 Z" fill="#8B2500" />
+    <circle cx="68" cy="122" r="10" fill="#C0392B" />
+    <polygon points="58,124 45,127 58,131" fill="#F39C12" />
+    <circle cx="66" cy="120" r="2.5" fill="#FFFFFF" />
+    <circle cx="65" cy="120" r="1.2" fill="#000000" />
+  </g>
+</svg>

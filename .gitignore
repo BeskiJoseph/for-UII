@@ -1,0 +1,28 @@
+node_modules
+.next
+dist
+.turbo
+coverage
+*.log
+.env
+.env.*
+!.env.example
+!.env.*.example
+.DS_Store
+playwright-report
+test-results
+.kiro
+
+# Local database backups (contain real user data)
+backups
+backups/*.sql
+
+# Generated test credentials (TOTP secrets)
+.test-users.json
+
+# Temp scratch files
+tmp-*.sql
+apps/api/src/test-tool-write.txt
+
+# CLI and local configuration
+settings.json

@@ -1,0 +1,9 @@
+<svg width="500" height="350" viewBox="0 0 500 350" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="500" height="350" rx="8" fill="#FBF7EE" />
+  <rect x="100" y="50" width="300" height="220" rx="6" fill="#FFFFFF" stroke="#E5DEC9" stroke-width="2"/>
+  <text x="250" y="120" text-anchor="middle" font-family="'Georgia', serif" font-size="22" font-weight="bold" fill="#B55233">HAPPY TEAM BIRTHDAY</text>
+  <text x="250" y="160" text-anchor="middle" font-family="'Georgia', serif" font-size="14" font-style="italic" fill="#5F6574">Thank you for making our team extraordinary!</text>
+  <!-- Real signature line -->
+  <path d="M180 210 Q210 195 240 215 T290 205" stroke="#1E232E" stroke-width="2" fill="none"/>
+  <text x="250" y="235" text-anchor="middle" font-family="sans-serif" font-size="10" letter-spacing="1" fill="#999">ALEX CHEN, FOUNDER</text>
+</svg>

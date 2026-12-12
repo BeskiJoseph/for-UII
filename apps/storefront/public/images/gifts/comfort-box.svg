@@ -1,0 +1,14 @@
+<svg width="500" height="400" viewBox="0 0 500 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="500" height="400" rx="8" fill="#F4F1EA" />
+  <rect x="60" y="60" width="380" height="280" rx="12" fill="#E8DEC9" />
+  <!-- Coffee bag -->
+  <rect x="90" y="100" width="90" height="140" rx="4" fill="#2E3A2F" />
+  <text x="135" y="170" text-anchor="middle" font-family="'Georgia', serif" font-size="12" fill="#D4AF37">ROAST CO.</text>
+  <!-- Candle -->
+  <ellipse cx="250" cy="160" rx="40" ry="20" fill="#FDFEFE" />
+  <rect x="210" y="160" width="80" height="80" fill="#FDFEFE" />
+  <text x="250" y="210" text-anchor="middle" font-family="sans-serif" font-size="10" letter-spacing="2" fill="#888">LAVENDER</text>
+  <!-- Brass spoon -->
+  <line x1="330" y1="100" x2="370" y2="240" stroke="#D4AF37" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="330" cy="100" r="14" fill="#D4AF37"/>
+</svg>

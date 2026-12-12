@@ -1,0 +1,10 @@
+<svg width="400" height="560" viewBox="0 0 400 560" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="400" height="560" rx="8" fill="#F5F9F6" />
+  <circle cx="200" cy="180" r="70" fill="#E8F1EC"/>
+  <!-- Baby Deer silhouette -->
+  <ellipse cx="200" cy="190" rx="30" ry="25" fill="#B5724D" />
+  <circle cx="180" cy="165" r="16" fill="#B5724D" />
+  <circle cx="175" cy="150" r="6" fill="#D48A60" />
+  <text x="200" y="330" text-anchor="middle" font-family="'Georgia', serif" font-size="28" font-weight="bold" fill="#3D5A47">Oh Boy!</text>
+  <text x="200" y="370" text-anchor="middle" font-family="'Georgia', serif" font-size="18" font-style="italic" fill="#738F7D">Join us for a Baby Shower</text>
+</svg>

@@ -1,0 +1,14 @@
+<svg width="400" height="560" viewBox="0 0 400 560" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="400" height="560" rx="8" fill="#F9F6F0" />
+  <rect x="25" y="25" width="350" height="510" rx="4" stroke="#E3DAC9" stroke-width="1.5" />
+  <!-- Floral illustration -->
+  <g transform="translate(100, 100)">
+    <path d="M100 240 C100 160 70 120 40 80" stroke="#7A8B7B" stroke-width="3" fill="none"/>
+    <path d="M100 240 C100 150 130 110 160 70" stroke="#7A8B7B" stroke-width="3" fill="none"/>
+    <circle cx="40" cy="80" r="14" fill="#E2847A"/>
+    <circle cx="160" cy="70" r="16" fill="#E8B4B8"/>
+    <circle cx="100" cy="50" r="12" fill="#D4AF37"/>
+  </g>
+  <text x="200" y="420" text-anchor="middle" font-family="'Georgia', serif" font-size="28" font-weight="bold" fill="#2C3E50">HAPPY BIRTHDAY</text>
+  <text x="200" y="455" text-anchor="middle" font-family="'Georgia', serif" font-size="16" font-style="italic" fill="#7A8B7B">wishing you all things bright</text>
+</svg>

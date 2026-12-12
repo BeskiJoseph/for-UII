@@ -1,0 +1,10 @@
+<svg width="400" height="560" viewBox="0 0 400 560" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="400" height="560" rx="8" fill="#FBF5EE" />
+  <!-- Radiant Sun -->
+  <g transform="translate(200, 200)">
+    <circle cx="0" cy="0" r="50" fill="#F4D03F" />
+    <path d="M0 -70 L0 -90 M50 -50 L65 -65 M70 0 L90 0 M50 50 L65 65 M0 70 L0 90 M-50 50 L-65 65 M-70 0 L-90 0 M-50 -50 L-65 -65" stroke="#E67E22" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <text x="200" y="380" text-anchor="middle" font-family="'Georgia', serif" font-size="32" font-style="italic" fill="#873600">thinking of you</text>
+  <text x="200" y="420" text-anchor="middle" font-family="'Georgia', serif" font-size="16" letter-spacing="2" fill="#B9770E">SENDING WARMTH &amp; LIGHT</text>
+</svg>

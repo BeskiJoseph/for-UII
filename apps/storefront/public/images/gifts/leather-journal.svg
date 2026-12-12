@@ -1,0 +1,11 @@
+<svg width="500" height="400" viewBox="0 0 500 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="500" height="400" rx="8" fill="#FBF5EE" />
+  <!-- Leather book -->
+  <rect x="130" y="60" width="240" height="280" rx="8" fill="#8B4513" stroke="#68330D" stroke-width="3" />
+  <!-- Spine edge -->
+  <line x1="155" y1="60" x2="155" y2="340" stroke="#5A2C0B" stroke-width="4"/>
+  <!-- Gold monogram -->
+  <text x="250" y="200" text-anchor="middle" font-family="'Georgia', serif" font-size="28" font-weight="bold" fill="#D4AF37">E • R</text>
+  <!-- Ribbon bookmark -->
+  <path d="M220 330 L220 370 L230 360 L240 370 L240 330 Z" fill="#B55233" />
+</svg>
